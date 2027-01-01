@@ -5,6 +5,7 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number]
 export type TranslationKey =
   | 'pageTitle'
   | 'pageHeading'
+  | 'costDetails'
   | 'tableModel'
   | 'tableInput'
   | 'tableOutput'
@@ -20,6 +21,7 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
   fr: {
     pageTitle: 'Comparateur de coût par token',
     pageHeading: 'Comparateur de LLM',
+    costDetails: 'Détail du coût',
     tableModel: "Modèle d'IA",
     tableInput: '$ / M entrée',
     tableOutput: '$ / M sortie',
@@ -34,6 +36,7 @@ export const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
     pageTitle: 'Token Cost Comparator',
     pageHeading: 'Token Cost Comparator',
+    costDetails: 'Cost details',
     tableModel: 'Model',
     tableInput: '$ / M input',
     tableOutput: '$ / M output',
