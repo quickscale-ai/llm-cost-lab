@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import type { CostBreakdown } from '../lib/pricing'
+import { CostBreakdownDetails } from './CostBreakdownDetails'
+import type { CostBreakdown, Usage } from '../lib/pricing'
 import { maxTotalCost, costPerTask } from '../lib/pricing'
 import type { Currency } from '../lib/format'
 import { formatContextWindow, formatCurrency } from '../lib/format'
@@ -10,6 +11,7 @@ type SortKey = 'cost' | 'name' | 'input' | 'output' | 'context' | 'costPerTask'
 
 interface Props {
   breakdowns: CostBreakdown[]
+  usage: Usage
   currency: Currency
   /** Si fourni, affiche une colonne « Coût / tâche » calculée sur ce nombre de tâches. */
   tasksCount?: number
@@ -90,6 +92,7 @@ function CheapestBadge() {
 
 export function PricingTable({
   breakdowns,
+  usage,
   barCeiling,
   currency,
   tasksCount,
@@ -195,6 +198,7 @@ export function PricingTable({
                   >
                     {model.provider}
                   </a>
+                  <CostBreakdownDetails breakdown={breakdown} usage={usage} currency={currency} language={language} />
                 </td>
                 <td className="tabular py-2.5 text-right text-slate-600 dark:text-slate-400">
                   {formatCurrency(model.inputPerMTok, currency)}
@@ -281,6 +285,7 @@ export function PricingTable({
                   </div>
                 )}
               </dl>
+              <CostBreakdownDetails breakdown={breakdown} usage={usage} currency={currency} language={language} />
             </li>
           )
         })}

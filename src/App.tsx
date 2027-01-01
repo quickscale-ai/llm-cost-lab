@@ -378,6 +378,7 @@ export default function App() {
           )}
           <div className="mt-4">
             <PricingTable
+              usage={activeUsage}
               breakdowns={displayedBreakdowns}
               barCeiling={maxTotalCost(breakdowns)}
               currency={currency}

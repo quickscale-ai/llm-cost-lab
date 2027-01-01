@@ -10,7 +10,7 @@ import { MODELS, PRICING_VERIFIED_AT } from '../data/models'
 import { CURRENCY_STORAGE_KEY } from '../lib/currencyPreference'
 import type { CostBreakdown } from '../lib/pricing'
 import { computeCost } from '../lib/pricing'
-import { formatCurrency, formatDate } from '../lib/format'
+import { formatCurrency, formatDate, formatTokens } from '../lib/format'
 import { MonthlyCostChart } from '../components/MonthlyCostChart'
 
 const printStylesheet = readFileSync('src/index.css', 'utf8')
@@ -48,7 +48,7 @@ function renderPricingTable(breakdowns: CostBreakdown[]) {
   document.body.append(mountedContainer)
   mountedRoot = createRoot(mountedContainer)
   act(() =>
-    mountedRoot?.render(<PricingTable breakdowns={breakdowns} currency="USD" />),
+    mountedRoot?.render(<PricingTable breakdowns={breakdowns} currency="USD" usage={{ inputTokens: 0, outputTokens: 0 }} />),
   )
   return mountedContainer
 }
@@ -722,5 +722,41 @@ describe('lien de retour en haut de page', () => {
     act(() => link?.click())
 
     expect(window.location.hash).toBe('#page-top')
+  })
+})
+
+describe('Détail du coût', () => {
+  it('ouvre et referme un détail indépendant par ligne et par carte', () => {
+    const container = renderApp()
+    const buttons = container.querySelectorAll<HTMLButtonElement>('button[aria-controls][aria-expanded]')
+    const controls = Array.from(buttons).filter((button) => button.textContent === 'Détail du coût')
+    expect(controls).toHaveLength(2 * MODELS.length)
+    expect(new Set(controls.map((button) => button.getAttribute('aria-controls'))).size).toBe(controls.length)
+    for (const button of [controls[0], controls[MODELS.length]]) {
+      if (!button) throw new Error('Bouton de détail introuvable')
+      const details = document.getElementById(button.getAttribute('aria-controls')!)
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+      expect(details?.hidden).toBe(true)
+      act(() => button.click())
+      expect(button.getAttribute('aria-expanded')).toBe('true')
+      expect(details?.hidden).toBe(false)
+      expect(details?.textContent).toContain(formatTokens(100_000))
+      expect(details?.textContent).toContain(formatTokens(20_000))
+      act(() => button.click())
+      expect(details?.hidden).toBe(true)
+    }
+  })
+
+  it('affiche les montants fournis, même quand les volumes sont nuls', () => {
+    const [model] = MODELS
+    if (!model) throw new Error('Modèle introuvable')
+    const container = renderPricingTable([{ model, inputCost: 0, outputCost: 0, totalCost: 0 }])
+    const button = container.querySelector<HTMLButtonElement>('tbody button[aria-expanded]')!
+    act(() => button.click())
+    const details = document.getElementById(button.getAttribute('aria-controls')!)!
+    expect(Array.from(details.querySelectorAll('dd'), (item) => item.textContent))
+      .toEqual(Array(3).fill(formatCurrency(0, 'USD')))
+    expect(details.textContent).toContain('0 tokens')
+    expect(details.textContent).not.toMatch(/NaN|Infinity/)
   })
 })
